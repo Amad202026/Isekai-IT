@@ -1,0 +1,9 @@
+{
+  "name": "Nama Kartu 1",
+  "description": "Deskripsi fungsi kartu 1 di game ISEKAI-IT.",
+  "image": "ipfs://bafybeihdlr7hqh7of6pdwnr5aafjhy4qpkqoyrmlkz33sgevyp2dwe3lfa/1.png",
+  "attributes": [
+    { "trait_type": "Category", "value": "Card" },
+    { "trait_type": "Rarity", "value": "Common" }
+  ]
+}
