@@ -11,9 +11,9 @@ contract IsekaiItems is ERC1155, Ownable, ERC1155Supply {
     string public symbol = "ISKI";
 
     // Daftar ID Item Game (sesuaikan dengan kebutuhan inventaris tim)
-    uint256 public constant HEALTH_POTION = 1;
-    uint256 public constant IRON_SWORD = 2;
-    uint256 public constant MAGIC_SCROLL = 3;
+    uint256 public constant Bibit_Pohon = 1;
+    uint256 public constant Surat_Ijin_Tambang = 2;
+    uint256 public constant Figur = 3;
 
     event ItemMinted(address indexed to, uint256 indexed id, uint256 amount);
     event BatchItemsMinted(address indexed to, uint256[] ids, uint256[] amounts);

@@ -1,6 +1,6 @@
 {
-  "name": "Nama Kartu 3",
-  "description": "Deskripsi fungsi kartu 3 di game ISEKAI-IT.",
+  "name": "figur",
+  "description": "Figur anime pemberian orang tersedih sebagai imbalan membantu mencari uang. Salah satu dari tiga token bukti telah menyelesaikan misi.",
   "image": "ipfs://bafybeihdlr7hqh7of6pdwnr5aafjhy4qpkqoyrmlkz33sgevyp2dwe3lfa/3.png",
   "attributes": [
     { "trait_type": "Category", "value": "Card" },

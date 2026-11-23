@@ -333,7 +333,7 @@
     },
     {
       "inputs": [],
-      "name": "HEALTH_POTION",
+      "name": "Bibit_Pohon",
       "outputs": [
         {
           "internalType": "uint256",
@@ -346,7 +346,7 @@
     },
     {
       "inputs": [],
-      "name": "IRON_SWORD",
+      "name": "Figur",
       "outputs": [
         {
           "internalType": "uint256",
@@ -359,7 +359,7 @@
     },
     {
       "inputs": [],
-      "name": "MAGIC_SCROLL",
+      "name": "Surat_Ijin_Tambang",
       "outputs": [
         {
           "internalType": "uint256",

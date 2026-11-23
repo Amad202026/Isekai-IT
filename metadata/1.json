@@ -1,6 +1,6 @@
 {
-  "name": "Nama Kartu 1",
-  "description": "Deskripsi fungsi kartu 1 di game ISEKAI-IT.",
+  "name": "bibit",
+  "description": "Bibit yang dicuri oleh pelaku kebakaran hutan untuk mencegah reboisasi. Salah satu dari tiga token bukti telah menyelesaikan misi.",
   "image": "ipfs://bafybeihdlr7hqh7of6pdwnr5aafjhy4qpkqoyrmlkz33sgevyp2dwe3lfa/1.png",
   "attributes": [
     { "trait_type": "Category", "value": "Card" },
