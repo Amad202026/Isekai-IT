@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3ecde65e0933d4d8e78e24e9ae3820, type: 3}
+  m_Name: 02_GoddesWallet
+  m_EditorClassIdentifier: Assembly-CSharp::AnyRPG.Dialog
+  resourceName: 02_GoddesWallet
+  displayName: 02_GoddesWallet
+  icon: {fileID: 0}
+  iconBackgroundImage: {fileID: 0}
+  description: 
+  useRegionalDescription: 0
+  resourceDescriptionProfile: 
+  optionalOverride: 0
+  automatic: 0
+  repeatable: 0
+  audioProfileName: 
+  dialogNodes:
+  - startTime: 0
+    showTime: 0
+    description: Masih ada satu urusan administrasi. Surga juga punya birokrasi,
+      maaf ya. Aku butuh alamat dompet jiwamu, tempat kartu tokenmu nanti mendarat.
+    audioClip: {fileID: 0}
+    nextOption: Dompet jiwa?
+  - startTime: 0
+    showTime: 0
+    description: Itu alamat wallet. Depannya 0x, panjangnya 42 karakter. Pakai wallet
+      latihan aja, jangan wallet yang isinya uang beneran.
+    audioClip: {fileID: 0}
+    nextOption: Ngerti.
+  - startTime: 0
+    showTime: 0
+    description: Klik tombol Isi Wallet di pojok layar, tempel alamatnya, lalu simpan.
+      Ingat, yang diminta cuma alamat. Kalau ada yang minta seed phrase atau private
+      key, itu bukan aku. Itu penipu, atau malaikat kurang kerjaan.
+    audioClip: {fileID: 0}
+    nextOption: Oke, aman.
+  - startTime: 0
+    showTime: 0
+    description: Kalau sudah tersimpan, pintu ke dunia pertama terbuka. Kalau belum,
+      pintunya ngambek.
+    audioClip: {fileID: 0}
+    nextOption: Siap!
+  prerequisiteConditions:
+  - requireAny: 1
+    reverseMatch: 0
+    levelPrerequisites: []
+    characterClassPrerequisites: []
+    questPrerequisites: []
+    dialogPrerequisites:
+    - prerequisiteName: 01_GoddessIntro
+    visitZonePrerequisites: []
+    tradeSkillPrerequisites: []
+    abilityPrerequisites: []
+    factionPrerequisites: []
