@@ -1,0 +1,21 @@
+[
+  {
+    "submission_id": "SUB-0E0ED47C",
+    "player_wallet": "0x1234567890abcdef1234567890abcdef12345678",
+    "mission_id": 1,
+    "mission_name": "Hutan",
+    "token_id": 1,
+    "status": "pending",
+    "review_status": "pending",
+    "final_category": null,
+    "ai_report": {
+      "model": "cnn",
+      "predicted_label": "bibit",
+      "confidence": 0.7687,
+      "model_version": "checkpoint:cnn_finetune.pt",
+      "inference_ms": 179.53,
+      "note": "Prediksi AI hanya saran; wajib diperiksa kurator sebelum IPFS dan mint ERC-1155."
+    },
+    "created_at_unix": 1796283069
+  }
+]
