@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BasicDaggerItem
   m_EditorClassIdentifier: Assembly-CSharp::AnyRPG.Weapon
   resourceName: BasicDagger
-  displayName: 
+  displayName: Basic Dagger
   icon: {fileID: 0}
   iconBackgroundImage: {fileID: 0}
   description: 

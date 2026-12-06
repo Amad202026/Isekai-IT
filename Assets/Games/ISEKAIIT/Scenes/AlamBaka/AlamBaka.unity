@@ -692,6 +692,105 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 310944522}
   m_CullTransparentMesh: 1
+--- !u!1001 &518011799
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2605097993295029907, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: namePlateProps.displayName
+      value: Office
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515291963759408254, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: loadSceneProps.prerequisiteConditions.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515291963759408254, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: loadSceneProps.prerequisiteConditions.Array.data[0].questPrerequisites.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515291963759408254, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: loadSceneProps.prerequisiteConditions.Array.data[0].questPrerequisites.Array.data[0].requireComplete
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6515291963759408254, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: loadSceneProps.prerequisiteConditions.Array.data[0].questPrerequisites.Array.data[0].prerequisiteName
+      value: 03_WawancaraDinas
+      objectReference: {fileID: 0}
+    - target: {fileID: 7362346916207165601, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_Name
+      value: KantorD2StonePortal
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.2758272
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.9882994
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.351489
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: 0856577c8381b8140834a2d2b1e34ad1,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0856577c8381b8140834a2d2b1e34ad1, type: 3}
+--- !u!1 &518011800 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7362346916207165601, guid: 0856577c8381b8140834a2d2b1e34ad1,
+    type: 3}
+  m_PrefabInstance: {fileID: 518011799}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &518795486
 GameObject:
   m_ObjectHideFlags: 0
@@ -2009,6 +2108,118 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1442840106}
   m_CullTransparentMesh: 1
+--- !u!1 &1489337496
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1489337498}
+  - component: {fileID: 1489337497}
+  - component: {fileID: 1489337499}
+  m_Layer: 0
+  m_Name: GameObject (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1489337497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489337496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b03e2eed3e260448df911cfffc972b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AlamBakaKuratorController
+  tokenWajibDunia1: TokenBibit
+  questDunia1: 02_HutanKarhutla
+  questDunia2: 03_WawancaraDinas
+  dialog1LaporD1: 04_GoddessLaporD1
+  dialog2GotoD2: 05_GoddessGotoD2
+  portalDunia2: {fileID: 518011800}
+  tokenWajibDunia2: TokenSurat
+  questLlmDunia2: 04_Narasumber
+  questDunia3: 05_TambangEmas
+  dialog1LaporD2: 06_GoddessLaporD2
+  dialog2GotoD3: 07_GoddessGotoD3
+  namaObjekPortalDunia3: TambangD3StonePortal
+  portalDunia3: {fileID: 1956522131}
+  tokenWajibDunia3: TokenFigur
+  questGamerDunia3: 06_Gamer
+  dialog1LaporD3: 10_GoddessLaporD3
+  dialog2Menang: 11_GoddessMenang
+  gambarEndingFullscreen: {fileID: -1253478721, guid: f15485993836a1b4b95acf12f954e0c6,
+    type: 3}
+  textureEndingFullscreen: {fileID: 0}
+  pertahankanAspekRasio: 1
+  tampilkanTeksTheEnd: 1
+  gunakanVerifikasiWebsite: 0
+  baseUrlBackend: http://localhost:3000
+  endpointVerifikasiKurator: https://domain-kamu.com/api/kurator/verifikasi-token
+  endpointVerifikasiEnding: /api/kurator/verifikasi-ending
+  apiKeyKurator: 
+  pesanToken1Ditolak: 'Kurator: Token Bibit belum ditemukan! Selesaikan misi Dunia
+    1 dulu.'
+  pesanToken1Valid: 'Kurator: Token Bibit valid! Bicara lagi dengan Goddess untuk
+    membuka Portal Dunia 2.'
+  pesanPortal2Terbuka: Portal menuju Kantor Dinas (Dunia 2) telah terbuka!
+  pesanToken2Ditolak: 'Kurator: Surat Ijin Tambang (TokenSurat) belum ditemukan!
+    Selesaikan misi Dunia 2 dulu.'
+  pesanToken2Valid: 'Kurator: Surat Ijin Tambang valid! Bicara lagi dengan Goddess
+    untuk membuka Portal Dunia 3.'
+  pesanPortal3Terbuka: Portal menuju Tambang Emas (Dunia 3) telah terbuka!
+  pesanToken3Ditolak: 'Kurator: Token Figur belum lengkap! Pastikan seluruh 3 kartu
+    token sudah terkumpul.'
+  pesanToken3Valid: Semua 3 Kartu Token valid! Bicara lagi dengan Goddess untuk menyelesaikan
+    perjalanan.
+  teksNotifikasiLayar: {fileID: 0}
+  modeTesLangsungEnding: 0
+  onTokenDunia1Terverifikasi:
+    m_PersistentCalls:
+      m_Calls: []
+  onTokenDunia2Terverifikasi:
+    m_PersistentCalls:
+      m_Calls: []
+  onGameMenang:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!4 &1489337498
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489337496}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1489337499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1489337496}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9c640ff36efa8d04db8a0138c53f838e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PortalQuestWatcher
+  targetQuestName: 03_WawancaraDinas
+  portalObjek: {fileID: 518011800}
+  pesanPortalMuncul: Portal menuju Dunia 2 (Kantor Dinas) telah terbuka!
 --- !u!1 &1531149760
 GameObject:
   m_ObjectHideFlags: 0
@@ -2429,6 +2640,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AlamBakaQuestBridge
   namaQuest: 01_BerkatGoddess
+  targetObjectiveWallet: IsiWallet
+  targetDialogSebelumPortal: 03_GoddessGotoD1
   portalDunia1: {fileID: 1131338121}
 --- !u!4 &1927344777
 Transform:
@@ -2445,6 +2658,80 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1956522130
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7362346916207165601, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_Name
+      value: TambangD3StonePortal
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 7.1788745
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.9719007
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9204669238978697748, guid: ba974f7fd0b896745951c87602df87b2,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ba974f7fd0b896745951c87602df87b2, type: 3}
+--- !u!1 &1956522131 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7362346916207165601, guid: ba974f7fd0b896745951c87602df87b2,
+    type: 3}
+  m_PrefabInstance: {fileID: 1956522130}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2037460925
 GameObject:
   m_ObjectHideFlags: 0
@@ -3291,3 +3578,6 @@ SceneRoots:
   - {fileID: 1914436979}
   - {fileID: 1927344777}
   - {fileID: 1131338120}
+  - {fileID: 518011799}
+  - {fileID: 1489337498}
+  - {fileID: 1956522130}

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3ecde65e0933d4d8e78e24e9ae3820, type: 3}
+  m_Name: 04_GoddessLaporD1
+  m_EditorClassIdentifier: Assembly-CSharp::AnyRPG.Dialog
+  resourceName: 04_GoddessLaporD1
+  displayName: 04_GoddessLaporD1
+  icon: {fileID: 0}
+  iconBackgroundImage: {fileID: 0}
+  description: 
+  useRegionalDescription: 0
+  resourceDescriptionProfile: 
+  optionalOverride: 0
+  automatic: 0
+  repeatable: 0
+  audioProfileName: 
+  dialogNodes:
+  - startTime: 0
+    showTime: 0
+    description: Luar biasa! Kebakaran di Dunia 1 sudah padam dan pelaku pembakarannya
+      berhasil kau kalahkan.
+    audioClip: {fileID: 0}
+    nextOption: Ok.
+  - startTime: 0
+    showTime: 0
+    description: Kartu Token Bibit Pohon sudah masuk ke inventori jiwamu. Serahkan
+      ke Meja Goddess untuk diverifikasi sebelum lanjut ke Dunia 2!
+    audioClip: {fileID: 0}
+    nextOption: Ok.
+  prerequisiteConditions:
+  - requireAny: 0
+    reverseMatch: 0
+    levelPrerequisites: []
+    characterClassPrerequisites: []
+    questPrerequisites:
+    - prerequisiteName: 03_WawancaraDinas
+      stepIndex: 0
+      requireComplete: 0
+      requireTurnedIn: 0
+    dialogPrerequisites: []
+    visitZonePrerequisites: []
+    tradeSkillPrerequisites: []
+    abilityPrerequisites: []
+    factionPrerequisites: []

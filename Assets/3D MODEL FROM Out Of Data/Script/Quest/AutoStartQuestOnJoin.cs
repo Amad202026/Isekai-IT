@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using AnyRPG;
@@ -11,6 +12,14 @@ public class AutoStartQuestOnJoin : MonoBehaviour
     public string namaQuest = "Quest_AlamBaka";
     public float delayDetik = 0.5f;
 
+    private static readonly HashSet<string> questSudahDiambilSesiIni = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSesi()
+    {
+        questSudahDiambilSesiIni.Clear();
+    }
+
     private void Start()
     {
         StartCoroutine(ProsesMulaiQuestOtomatis());
@@ -20,6 +29,15 @@ public class AutoStartQuestOnJoin : MonoBehaviour
     {
         yield return new WaitForSeconds(delayDetik);
 
+        if (string.IsNullOrEmpty(namaQuest)) yield break;
+
+        // Cegah quest yang sama dijalankan ulang saat pemain kembali ke Alam Baka
+        if (questSudahDiambilSesiIni.Contains(namaQuest))
+        {
+            Debug.Log($"[AutoStartQuest] Quest '{namaQuest}' sudah pernah diambil di sesi ini, dilewati.");
+            yield break;
+        }
+
         SystemGameManager gameManager = FindFirstObjectByType<SystemGameManager>();
         if (gameManager == null)
         {
@@ -27,7 +45,6 @@ public class AutoStartQuestOnJoin : MonoBehaviour
             yield break;
         }
 
-        // Ambil data Quest dari SystemDataFactory terlebih dahulu
         object dataFactory = AmbilMember(gameManager, "SystemDataFactory");
         Quest targetQuest = AmbilQuestDariFactory(dataFactory, namaQuest);
         if (targetQuest == null)
@@ -36,12 +53,12 @@ public class AutoStartQuestOnJoin : MonoBehaviour
             yield break;
         }
 
-        // Tunggu hingga pemain selesai di-spawn dan sistem QuestLog siap
         float batasWaktu = 10f;
         while (batasWaktu > 0f)
         {
             if (CobaAktifkanQuest(gameManager, targetQuest))
             {
+                questSudahDiambilSesiIni.Add(namaQuest);
                 Debug.Log($"[AutoStartQuest] BERHASIL! Quest '{namaQuest}' aktif dan tampil di layar.");
                 yield break;
             }
@@ -55,7 +72,7 @@ public class AutoStartQuestOnJoin : MonoBehaviour
 
     private bool CobaAktifkanQuest(SystemGameManager gameManager, Quest targetQuest)
     {
-        // Jalur 1: Lewat PlayerManagerClient.UnitController (AnyRPG v0.16+ / v1.0+)
+        // Jalur 1: Lewat PlayerManagerClient.UnitController
         object playerMgrClient = AmbilMember(gameManager, "PlayerManagerClient");
         if (playerMgrClient != null)
         {
@@ -80,7 +97,7 @@ public class AutoStartQuestOnJoin : MonoBehaviour
             }
         }
 
-        // Jalur 3: Lewat SystemGameManager.QuestLog langsung (arsitektur UI QuestLog terbaru)
+        // Jalur 3: Lewat SystemGameManager.QuestLog langsung
         object systemQuestLog = AmbilMember(gameManager, "QuestLog");
         if (systemQuestLog != null && PanggilAcceptQuest(systemQuestLog, targetQuest))
         {
@@ -124,8 +141,31 @@ public class AutoStartQuestOnJoin : MonoBehaviour
         return null;
     }
 
+    private bool CekQuestSudahAda(object questLog, string questName)
+    {
+        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+
+        MethodInfo hasQuest = questLog.GetType().GetMethod("HasQuest", flags);
+        if (hasQuest != null && hasQuest.GetParameters().Length == 1 && hasQuest.GetParameters()[0].ParameterType == typeof(string))
+        {
+            if (hasQuest.Invoke(questLog, new object[] { questName }) is bool b && b) return true;
+        }
+
+        MethodInfo getQuest = questLog.GetType().GetMethod("GetQuest", flags);
+        if (getQuest != null && getQuest.GetParameters().Length == 1 && getQuest.GetParameters()[0].ParameterType == typeof(string))
+        {
+            if (getQuest.Invoke(questLog, new object[] { questName }) != null) return true;
+        }
+
+        return false;
+    }
+
     private bool PanggilAcceptQuest(object questLog, Quest targetQuest)
     {
+        // Jika quest sudah tercatat di QuestLog (aktif/selesai), jangan terima ulang
+        if (CekQuestSudahAda(questLog, namaQuest))
+            return true;
+
         foreach (MethodInfo m in questLog.GetType().GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
         {
             if (m.Name != "AcceptQuest") continue;

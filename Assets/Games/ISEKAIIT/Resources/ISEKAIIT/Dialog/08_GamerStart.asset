@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3ecde65e0933d4d8e78e24e9ae3820, type: 3}
+  m_Name: 08_GamerStart
+  m_EditorClassIdentifier: Assembly-CSharp::AnyRPG.Dialog
+  resourceName: 08_GamerStart
+  displayName: 08_GamerStart
+  icon: {fileID: 0}
+  iconBackgroundImage: {fileID: 0}
+  description: 
+  useRegionalDescription: 0
+  resourceDescriptionProfile: 
+  optionalOverride: 0
+  automatic: 0
+  repeatable: 0
+  audioProfileName: 
+  dialogNodes:
+  - startTime: 0
+    showTime: 0
+    description: Kamu! Ya kamu! Carikan aku emas buat aku topup game ku cepattt!!!
+    audioClip: {fileID: 0}
+    nextOption: Dimana?
+  - startTime: 0
+    showTime: 0
+    description: Dimana? Di hatimu, canda. Di tambang lah, depan rumah noh.
+    audioClip: {fileID: 0}
+    nextOption: O-ok...
+  - startTime: 0
+    showTime: 0
+    description: 2 Emas ya. Eh,3 deh.
+    audioClip: {fileID: 0}
+    nextOption: Ya
+  prerequisiteConditions: []

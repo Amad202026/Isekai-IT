@@ -8,6 +8,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 733068066654663816, guid: a08198b12b6a5504d81d0fb9bc96e49c,
+        type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 547e6a8928ecb2d49b24c599db6d49c9, type: 2}
     - target: {fileID: 3921236451402320224, guid: a08198b12b6a5504d81d0fb9bc96e49c,
         type: 3}
       propertyPath: m_IsActive
@@ -46,17 +51,17 @@ PrefabInstance:
     - target: {fileID: 6686804558240280306, guid: a08198b12b6a5504d81d0fb9bc96e49c,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -10.987251
       objectReference: {fileID: 0}
     - target: {fileID: 6686804558240280306, guid: a08198b12b6a5504d81d0fb9bc96e49c,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 19.309244
       objectReference: {fileID: 0}
     - target: {fileID: 6686804558240280306, guid: a08198b12b6a5504d81d0fb9bc96e49c,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 21.42628
       objectReference: {fileID: 0}
     - target: {fileID: 6686804558240280306, guid: a08198b12b6a5504d81d0fb9bc96e49c,
         type: 3}
@@ -96,5 +101,43 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6307183516646880328, guid: a08198b12b6a5504d81d0fb9bc96e49c,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7357587298337883078}
   m_SourcePrefab: {fileID: 100100000, guid: a08198b12b6a5504d81d0fb9bc96e49c, type: 3}
+--- !u!1 &2786600217745055141 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6307183516646880328, guid: a08198b12b6a5504d81d0fb9bc96e49c,
+    type: 3}
+  m_PrefabInstance: {fileID: 8155002837363321325}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7357587298337883078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2786600217745055141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a83649994b331a643a89ed1b18df4443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AStarChaser
+  targetTag: Player
+  targetObjectName: 
+  target: {fileID: 0}
+  chaseRange: 25
+  stopDistance: 2
+  speed: 3.5
+  turnSpeed: 540
+  repathInterval: 0.5
+  useNavMeshAgent: 0
+  cellSize: 1
+  margin: 6
+  maxHalfCells: 30
+  navMeshSampleRadius: 0.8
+  moveMode: 1
+  logMetrics: 0
+  drawGizmos: 1
