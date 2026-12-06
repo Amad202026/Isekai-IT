@@ -2153,6 +2153,7 @@ MonoBehaviour:
   portalDunia3: {fileID: 1956522131}
   tokenWajibDunia3: TokenFigur
   questGamerDunia3: 06_Gamer
+  questEnding: 07_Ending
   dialog1LaporD3: 10_GoddessLaporD3
   dialog2Menang: 11_GoddessMenang
   gambarEndingFullscreen: {fileID: -1253478721, guid: f15485993836a1b4b95acf12f954e0c6,
@@ -2160,11 +2161,9 @@ MonoBehaviour:
   textureEndingFullscreen: {fileID: 0}
   pertahankanAspekRasio: 1
   tampilkanTeksTheEnd: 1
-  gunakanVerifikasiWebsite: 0
-  baseUrlBackend: http://localhost:3000
-  endpointVerifikasiKurator: https://domain-kamu.com/api/kurator/verifikasi-token
-  endpointVerifikasiEnding: /api/kurator/verifikasi-ending
-  apiKeyKurator: 
+  gunakanVerifikasiBlockchain: 1
+  baseUrlBackend: http://localhost:3001
+  endpointInventory: /inventory
   pesanToken1Ditolak: 'Kurator: Token Bibit belum ditemukan! Selesaikan misi Dunia
     1 dulu.'
   pesanToken1Valid: 'Kurator: Token Bibit valid! Bicara lagi dengan Goddess untuk
@@ -2180,7 +2179,6 @@ MonoBehaviour:
   pesanToken3Valid: Semua 3 Kartu Token valid! Bicara lagi dengan Goddess untuk menyelesaikan
     perjalanan.
   teksNotifikasiLayar: {fileID: 0}
-  modeTesLangsungEnding: 0
   onTokenDunia1Terverifikasi:
     m_PersistentCalls:
       m_Calls: []

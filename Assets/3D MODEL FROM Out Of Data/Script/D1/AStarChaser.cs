@@ -44,6 +44,7 @@ public class AStarChaser : MonoBehaviour
     NavMeshAgent agent;
     Transform rootTransform;
     Animator anim;
+    bool sedangJalan = false;
 
     void Awake()
     {
@@ -55,6 +56,9 @@ public class AStarChaser : MonoBehaviour
 
     void Update()
     {
+        if (anim == null)
+            anim = rootTransform.GetComponentInChildren<Animator>();
+
         if (!useNavMeshAgent && agent != null && agent.enabled)
         {
             agent.updatePosition = false;
@@ -186,7 +190,6 @@ public class AStarChaser : MonoBehaviour
             }
         }
 
-        // Cadangan: jika NavMesh terputus di celah tile, tetap kejar langsung ke posisi pemain
         if (waypoints.Count == 0)
         {
             waypoints.Add(new Vector3(b.x, a.y, b.z));
@@ -225,6 +228,7 @@ public class AStarChaser : MonoBehaviour
         if (useNavMeshAgent && agent != null && agent.isOnNavMesh)
         {
             agent.SetDestination(wp);
+            SetAnimasiJalan(speed);
             return;
         }
 
@@ -251,12 +255,42 @@ public class AStarChaser : MonoBehaviour
     void SetAnimasiJalan(float spd)
     {
         if (anim == null) return;
+        bool bergerak = spd > 0.1f;
+
         foreach (AnimatorControllerParameter p in anim.parameters)
         {
-            if (p.type == AnimatorControllerParameterType.Float && (p.name == "Speed" || p.name == "Forward"))
+            if (p.type == AnimatorControllerParameterType.Float &&
+                (p.name == "Speed" || p.name == "Forward" || p.name == "Velocity" || p.name == "VelocityZ" || p.name == "MoveSpeed"))
+            {
                 anim.SetFloat(p.name, spd);
-            else if (p.type == AnimatorControllerParameterType.Bool && p.name == "IsMoving")
-                anim.SetBool(p.name, spd > 0.1f);
+            }
+            else if (p.type == AnimatorControllerParameterType.Bool &&
+                (p.name == "IsMoving" || p.name == "Moving" || p.name == "IsWalking" || p.name == "Walk" || p.name == "Run"))
+            {
+                anim.SetBool(p.name, bergerak);
+            }
+        }
+
+        // Dukungan langsung ke Animator State bawaan AnyRPGCore
+        AnimatorStateInfo state = anim.GetCurrentAnimatorStateInfo(0);
+        bool sedangAksi = state.IsName("UnarmedAttack") || state.IsName("TakeDamage") || state.IsName("UnarmedDeath");
+        if (sedangAksi) return;
+
+        if (bergerak && !sedangJalan)
+        {
+            sedangJalan = true;
+            if (anim.HasState(0, Animator.StringToHash("OutOfCombatMovement")))
+                anim.CrossFadeInFixedTime("OutOfCombatMovement", 0.12f, 0);
+            else if (anim.HasState(0, Animator.StringToHash("InCombatMovement")))
+                anim.CrossFadeInFixedTime("InCombatMovement", 0.12f, 0);
+        }
+        else if (!bergerak && sedangJalan)
+        {
+            sedangJalan = false;
+            if (anim.HasState(0, Animator.StringToHash("OutOfCombatIdle")))
+                anim.CrossFadeInFixedTime("OutOfCombatIdle", 0.12f, 0);
+            else if (anim.HasState(0, Animator.StringToHash("InCombatIdle")))
+                anim.CrossFadeInFixedTime("InCombatIdle", 0.12f, 0);
         }
     }
 

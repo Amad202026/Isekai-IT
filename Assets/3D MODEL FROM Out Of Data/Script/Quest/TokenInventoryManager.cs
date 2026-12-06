@@ -5,6 +5,7 @@ using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using AnyRPG;
@@ -20,7 +21,32 @@ public class TokenInventoryManager : MonoBehaviour
         public string namaTampilan;
         public Sprite ikon;
         public bool sudahDimiliki;
+        public string statusVerifikasi = ""; // "", "MENGIRIM...", "PENDING", "MINTED", "OFFLINE"
+        public string prediksiAI = "";
+        public string submissionId = "";
     }
+
+    [Serializable]
+    private class PredictApiResponse
+    {
+        public string model;
+        public string predicted_label;
+        public float confidence;
+        public string model_version;
+        public int token_id;
+        public string status;
+        public string submission_id;
+        public string error;
+    }
+
+    [Header("Koneksi Server AI & Antrean Pending (app.py)")]
+    public string aiServerBaseUrl = "http://127.0.0.1:5000";
+    public bool kirimKeServerAI = true;
+
+    [Header("Gambar Kartu Final (Opsional - otomatis cari di Resources jika kosong)")]
+    public Texture2D gambarKartuBibit;
+    public Texture2D gambarKartuSurat;
+    public Texture2D gambarKartuFigur;
 
     [Header("Konfigurasi 3 Slot Token")]
     public List<SlotTokenData> daftarSlot = new List<SlotTokenData>
@@ -58,8 +84,8 @@ public class TokenInventoryManager : MonoBehaviour
     private Image kartuPopupIkon;
     private TextMeshProUGUI kartuPopupFallbackStar;
     private TextMeshProUGUI kartuPopupNama;
+    private TextMeshProUGUI kartuPopupStatus;
 
-    // Menyimpan slot yang sedang dalam proses animasi terbang agar belum menyala sebelum kartu mendarat
     private readonly HashSet<int> slotSedangAnimasi = new HashSet<int>();
     private Coroutine animasiAktifCoroutine;
 
@@ -84,6 +110,7 @@ public class TokenInventoryManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        MuatGambarKartuDariResources();
         SiapkanAudio();
         BangunUIDariScript();
         RefreshSemuaUI();
@@ -138,6 +165,22 @@ public class TokenInventoryManager : MonoBehaviour
         Instance.ProsesTambahToken(resourceName, namaTampilan, customIcon);
     }
 
+    public static void SetStatusVerifikasiToken(string resourceName, string statusBaru)
+    {
+        if (Instance == null || string.IsNullOrEmpty(resourceName)) return;
+        string target = resourceName.Replace(" ", "");
+
+        foreach (SlotTokenData slot in Instance.daftarSlot)
+        {
+            if (slot.resourceName.Replace(" ", "").Equals(target, StringComparison.OrdinalIgnoreCase))
+            {
+                slot.statusVerifikasi = statusBaru;
+                Instance.RefreshSemuaUI();
+                break;
+            }
+        }
+    }
+
     public static bool SudahPunyaToken(string resourceName)
     {
         if (Instance == null || string.IsNullOrEmpty(resourceName)) return false;
@@ -178,8 +221,145 @@ public class TokenInventoryManager : MonoBehaviour
         {
             Instance.daftarSlot[i].sudahDimiliki = false;
             Instance.daftarSlot[i].ikon = null;
+            Instance.daftarSlot[i].statusVerifikasi = "";
+            Instance.daftarSlot[i].prediksiAI = "";
+            Instance.daftarSlot[i].submissionId = "";
         }
         Instance.RefreshSemuaUI();
+    }
+
+    // =========================================================================
+    // INTEGRASI KE CNN (/predict) & ANTREAN PENDING (/pending)
+    // =========================================================================
+
+    private void MuatGambarKartuDariResources()
+    {
+        if (gambarKartuBibit == null)
+            gambarKartuBibit = Resources.Load<Texture2D>("KartuBibit") ?? Resources.Load<Texture2D>("bibit");
+        if (gambarKartuSurat == null)
+            gambarKartuSurat = Resources.Load<Texture2D>("KartuSurat") ?? Resources.Load<Texture2D>("surat");
+        if (gambarKartuFigur == null)
+            gambarKartuFigur = Resources.Load<Texture2D>("KartuFigur") ?? Resources.Load<Texture2D>("figur");
+    }
+
+    private IEnumerator KirimKartuKeCnnDanPending(int indexSlot, SlotTokenData slot)
+    {
+        slot.statusVerifikasi = "MENGIRIM AI...";
+        if (kartuPopupStatus != null && kartuPopupRect != null && kartuPopupRect.gameObject.activeSelf)
+            kartuPopupStatus.text = "Mengirim kartu ke AI CNN...";
+        RefreshSemuaUI();
+
+        byte[] pngBytes = AmbilBytesGambarKartu(indexSlot, slot);
+        int missionId = indexSlot + 1; // 1 = Hutan (bibit), 2 = Kedinasan (surat), 3 = Gacha (figur)
+        string wallet = PlayerWallet.HasWallet
+            ? PlayerWallet.Address
+            : "0x0000000000000000000000000000000000000000";
+
+        if (!PlayerWallet.HasWallet)
+            Debug.LogWarning("[TokenInventory] Alamat wallet belum diisi di Pagoda! Menggunakan alamat placeholder.");
+
+        WWWForm form = new WWWForm();
+        form.AddBinaryData("file", pngBytes, $"kartu_misi_{missionId}.png", "image/png");
+        form.AddField("player_wallet", wallet);
+        form.AddField("mission_id", missionId.ToString());
+
+        string url = $"{aiServerBaseUrl.TrimEnd('/')}/predict";
+        using (UnityWebRequest req = UnityWebRequest.Post(url, form))
+        {
+            req.timeout = 15;
+            yield return req.SendWebRequest();
+
+            if (req.result == UnityWebRequest.Result.Success)
+            {
+                string rawJson = req.downloadHandler.text;
+                PredictApiResponse res = null;
+                try { res = JsonUtility.FromJson<PredictApiResponse>(rawJson); } catch { }
+
+                if (res != null && !string.IsNullOrEmpty(res.predicted_label))
+                {
+                    int persen = Mathf.RoundToInt(res.confidence * 100f);
+                    slot.statusVerifikasi = (res.status ?? "pending").ToUpperInvariant();
+                    slot.prediksiAI = $"{res.predicted_label} ({persen}%)";
+                    slot.submissionId = res.submission_id ?? "";
+
+                    if (kartuPopupStatus != null && kartuPopupRect != null && kartuPopupRect.gameObject.activeSelf)
+                        kartuPopupStatus.text = $"AI: {slot.prediksiAI} • Status: {slot.statusVerifikasi}";
+
+                    Debug.Log($"[AI & Kurator] Sukses! Kartu '{slot.namaTampilan}' masuk antrean {slot.statusVerifikasi} | ID: {slot.submissionId} | Prediksi CNN: {slot.prediksiAI} | Wallet: {wallet}");
+                }
+                else
+                {
+                    slot.statusVerifikasi = "PENDING";
+                    Debug.Log($"[AI & Kurator] Respon server: {rawJson}");
+                }
+            }
+            else
+            {
+                slot.statusVerifikasi = "SERVER OFFLINE";
+                if (kartuPopupStatus != null && kartuPopupRect != null && kartuPopupRect.gameObject.activeSelf)
+                    kartuPopupStatus.text = "Server AI offline (tersimpan lokal)";
+
+                Debug.LogWarning($"[AI & Kurator] Gagal kirim ke {url}: {req.error}. Pastikan 'python app.py' sudah dijalankan.");
+            }
+        }
+
+        RefreshSemuaUI();
+    }
+
+    private byte[] AmbilBytesGambarKartu(int indexSlot, SlotTokenData slot)
+    {
+        // 1. Cek Texture2D kartu khusus (Inspector atau Resources)
+        Texture2D sumberTex = indexSlot == 0 ? gambarKartuBibit
+                            : indexSlot == 1 ? gambarKartuSurat
+                            : gambarKartuFigur;
+
+        if (sumberTex != null)
+            return EkstrakPngAman(sumberTex, new Rect(0, 0, sumberTex.width, sumberTex.height));
+
+        // 2. Jika tidak ada Texture kartu khusus, ambil dari Sprite ikon token
+        if (slot.ikon != null && slot.ikon.texture != null)
+            return EkstrakPngAman(slot.ikon.texture, slot.ikon.textureRect);
+
+        // 3. Cadangan otomatis: buat gambar kartu 128x128 berwarna khas item agar CNN /predict tetap berjalan
+        Texture2D fallback = new Texture2D(128, 128, TextureFormat.RGB24, false);
+        Color warnaKartu = indexSlot == 0 ? new Color(0.15f, 0.72f, 0.30f)   // Hijau -> bibit
+                         : indexSlot == 1 ? new Color(0.88f, 0.62f, 0.16f)   // Kuning/Oranye -> surat
+                                          : new Color(0.20f, 0.45f, 0.88f);  // Biru -> figur
+
+        Color[] pixels = new Color[128 * 128];
+        for (int i = 0; i < pixels.Length; i++)
+            pixels[i] = warnaKartu;
+        fallback.SetPixels(pixels);
+        fallback.Apply();
+
+        byte[] bytes = fallback.EncodeToPNG();
+        Destroy(fallback);
+        return bytes;
+    }
+
+    private byte[] EkstrakPngAman(Texture2D source, Rect rect)
+    {
+        int w = Mathf.Max(16, Mathf.RoundToInt(rect.width));
+        int h = Mathf.Max(16, Mathf.RoundToInt(rect.height));
+
+        RenderTexture rt = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.Default, RenderTextureReadWrite.sRGB);
+        Graphics.Blit(source, rt);
+
+        RenderTexture prev = RenderTexture.active;
+        RenderTexture.active = rt;
+
+        Texture2D readable = new Texture2D(w, h, TextureFormat.RGB24, false);
+        int x = Mathf.Clamp(Mathf.RoundToInt(rect.x), 0, Mathf.Max(0, source.width - w));
+        int y = Mathf.Clamp(Mathf.RoundToInt(source.height - rect.y - rect.height), 0, Mathf.Max(0, source.height - h));
+        readable.ReadPixels(new Rect(x, y, w, h), 0, 0);
+        readable.Apply();
+
+        RenderTexture.active = prev;
+        RenderTexture.ReleaseTemporary(rt);
+
+        byte[] png = readable.EncodeToPNG();
+        Destroy(readable);
+        return png;
     }
 
     // =========================================================================
@@ -190,7 +370,7 @@ public class TokenInventoryManager : MonoBehaviour
     {
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
-        audioSource.spatialBlend = 0f; // 2D UI Sound
+        audioSource.spatialBlend = 0f;
 
         if (sfxDapatToken == null)
             sfxDapatToken = Resources.Load<AudioClip>("TokenSFX");
@@ -199,7 +379,6 @@ public class TokenInventoryManager : MonoBehaviour
             sfxDapatToken = BuatSynthChimeBawaan();
     }
 
-    // Membuat suara lonceng/chime RPG otomatis jika belum ada file audio di Resources/TokenSFX
     private AudioClip BuatSynthChimeBawaan()
     {
         int sampleRate = 44100;
@@ -207,7 +386,6 @@ public class TokenInventoryManager : MonoBehaviour
         int totalSamples = Mathf.RoundToInt(sampleRate * durasi);
         float[] samples = new float[totalSamples];
 
-        // Nada arpeggio mayor cerah (C5 - E5 - G5 - C6)
         float[] freqs = { 523.25f, 659.25f, 783.99f, 1046.50f };
         float stepTime = 0.09f;
 
@@ -278,7 +456,6 @@ public class TokenInventoryManager : MonoBehaviour
         if (sedangMinimize)
             ToggleMinimize();
 
-        // Tandai slot sedang animasi supaya ikon di panel kiri baru muncul setelah kartu mendarat
         slotSedangAnimasi.Add(indexTarget);
         RefreshSemuaUI();
 
@@ -286,6 +463,10 @@ public class TokenInventoryManager : MonoBehaviour
             StopCoroutine(animasiAktifCoroutine);
 
         animasiAktifCoroutine = StartCoroutine(AnimasiKartuPopupKeSlot(indexTarget, slot));
+
+        // Kirim otomatis ke CNN (/predict) & masukkan ke antrean pending kurator
+        if (kirimKeServerAI)
+            StartCoroutine(KirimKartuKeCnnDanPending(indexTarget, slot));
 
         Debug.Log($"[TokenInventory] BERHASIL! '{slot.namaTampilan}' ({resourceName}) masuk ke Slot {indexTarget + 1}/3.");
     }
@@ -335,12 +516,15 @@ public class TokenInventoryManager : MonoBehaviour
 
     private IEnumerator AnimasiKartuPopupKeSlot(int indexSlot, SlotTokenData data)
     {
-        // Putar SFX
         if (audioSource != null && sfxDapatToken != null)
             audioSource.PlayOneShot(sfxDapatToken, volumeSFX);
 
-        // Isi data visual kartu popup
         kartuPopupNama.text = data.namaTampilan;
+        if (kartuPopupStatus != null)
+            kartuPopupStatus.text = string.IsNullOrEmpty(data.prediksiAI)
+                ? "Mengirim ke AI CNN..."
+                : $"AI: {data.prediksiAI} • {data.statusVerifikasi}";
+
         if (data.ikon != null)
         {
             kartuPopupIkon.sprite = data.ikon;
@@ -356,20 +540,17 @@ public class TokenInventoryManager : MonoBehaviour
         kartuPopupRect.gameObject.SetActive(true);
         kartuPopupRect.SetAsLastSibling();
 
-        // Posisi awal: tengah layar
         Vector3 posTengah = new Vector3(Screen.width * 0.5f, Screen.height * 0.53f, 0f);
         kartuPopupRect.position = posTengah;
         kartuPopupRect.localScale = Vector3.one * 0.25f;
         kartuPopupGroup.alpha = 0f;
 
-        // FASE 1: Popup membesar di tengah layar (0.35 detik)
         float durasiMuncul = 0.35f;
         float t = 0f;
         while (t < durasiMuncul)
         {
             t += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(t / durasiMuncul);
-            // Efek overshoot ringan (memantul halus)
             float scale = p < 0.75f
                 ? Mathf.Lerp(0.25f, 1.08f, p / 0.75f)
                 : Mathf.Lerp(1.08f, 1.0f, (p - 0.75f) / 0.25f);
@@ -381,10 +562,8 @@ public class TokenInventoryManager : MonoBehaviour
         kartuPopupRect.localScale = Vector3.one;
         kartuPopupGroup.alpha = 1f;
 
-        // FASE 2: Tahan sebentar di tengah agar pemain melihat kartu token (0.95 detik)
-        yield return new WaitForSecondsRealtime(0.95f);
+        yield return new WaitForSecondsRealtime(1.15f);
 
-        // Pastikan panel kiri terbuka dan layout sudah terhitung akurat
         if (sedangMinimize)
             ToggleMinimize();
         Canvas.ForceUpdateCanvases();
@@ -393,16 +572,14 @@ public class TokenInventoryManager : MonoBehaviour
         Vector3 posAwalTerbang = kartuPopupRect.position;
         Vector3 posTargetSlot = uiBackgroundSlot[indexSlot].rectTransform.position;
 
-        // FASE 3: Terbang & mengecil menuju slot inventory kiri (0.55 detik)
         float durasiTerbang = 0.55f;
         t = 0f;
         while (t < durasiTerbang)
         {
             t += Time.unscaledDeltaTime;
             float p = Mathf.Clamp01(t / durasiTerbang);
-            float ease = p * p * (3f - 2f * p); // SmoothStep
+            float ease = p * p * (3f - 2f * p);
 
-            // Update posisi target jika layar berubah ukuran
             posTargetSlot = uiBackgroundSlot[indexSlot].rectTransform.position;
 
             kartuPopupRect.position = Vector3.Lerp(posAwalTerbang, posTargetSlot, ease);
@@ -411,7 +588,6 @@ public class TokenInventoryManager : MonoBehaviour
             yield return null;
         }
 
-        // FASE 4: Kartu mendarat -> sembunyikan kartu, nyalakan slot & animasi pop slot
         kartuPopupRect.gameObject.SetActive(false);
         slotSedangAnimasi.Remove(indexSlot);
         RefreshSemuaUI();
@@ -431,7 +607,7 @@ public class TokenInventoryManager : MonoBehaviour
 
         rootCanvas = canvasObj.AddComponent<Canvas>();
         rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        rootCanvas.sortingOrder = 100; // Di atas semua UI dialog & chat
+        rootCanvas.sortingOrder = 100;
 
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -440,14 +616,13 @@ public class TokenInventoryManager : MonoBehaviour
 
         canvasObj.AddComponent<GraphicRaycaster>();
 
-        // 1. Panel Inventory 3 Slot di Tengah-Kiri
         GameObject panelObj = BuatRect("Panel_Token3Slot", canvasObj.transform);
         panelUtamaRect = panelObj.GetComponent<RectTransform>();
         panelUtamaRect.anchorMin = new Vector2(0f, 0.5f);
         panelUtamaRect.anchorMax = new Vector2(0f, 0.5f);
         panelUtamaRect.pivot = new Vector2(0f, 0.5f);
         panelUtamaRect.anchoredPosition = new Vector2(18f, 65f);
-        panelUtamaRect.sizeDelta = new Vector2(316f, 146f);
+        panelUtamaRect.sizeDelta = new Vector2(326f, 162f);
 
         Image panelBg = panelObj.AddComponent<Image>();
         panelBg.color = new Color(0.08f, 0.10f, 0.14f, 0.88f);
@@ -530,7 +705,6 @@ public class TokenInventoryManager : MonoBehaviour
             BuatSatuSlotUI(kontainerObj.transform, i);
         }
 
-        // 2. Kartu Popup Token di Tengah Layar (Tersembunyi di awal)
         BangunKartuPopupUI(canvasObj.transform);
     }
 
@@ -541,7 +715,7 @@ public class TokenInventoryManager : MonoBehaviour
         kartuPopupRect.anchorMin = new Vector2(0.5f, 0.5f);
         kartuPopupRect.anchorMax = new Vector2(0.5f, 0.5f);
         kartuPopupRect.pivot = new Vector2(0.5f, 0.5f);
-        kartuPopupRect.sizeDelta = new Vector2(260f, 320f);
+        kartuPopupRect.sizeDelta = new Vector2(276f, 344f);
 
         kartuPopupGroup = cardObj.AddComponent<CanvasGroup>();
         kartuPopupGroup.blocksRaycasts = false;
@@ -553,7 +727,6 @@ public class TokenInventoryManager : MonoBehaviour
         cardOutline.effectColor = new Color(1f, 0.82f, 0.28f, 1f);
         cardOutline.effectDistance = new Vector2(3f, -3f);
 
-        // Banner Atas Kartu
         GameObject topBanner = BuatRect("BannerAtas", cardObj.transform);
         RectTransform bannerRect = topBanner.GetComponent<RectTransform>();
         bannerRect.anchorMin = new Vector2(0f, 1f);
@@ -574,14 +747,13 @@ public class TokenInventoryManager : MonoBehaviour
         titleTxt.color = new Color(0.08f, 0.08f, 0.10f, 1f);
         titleTxt.alignment = TextAlignmentOptions.Center;
 
-        // Bingkai Tengah Ikon
         GameObject frameObj = BuatRect("BingkaiIkon", cardObj.transform);
         RectTransform frameRect = frameObj.GetComponent<RectTransform>();
         frameRect.anchorMin = new Vector2(0.5f, 0.5f);
         frameRect.anchorMax = new Vector2(0.5f, 0.5f);
         frameRect.pivot = new Vector2(0.5f, 0.5f);
-        frameRect.anchoredPosition = new Vector2(0f, 8f);
-        frameRect.sizeDelta = new Vector2(150f, 150f);
+        frameRect.anchoredPosition = new Vector2(0f, 16f);
+        frameRect.sizeDelta = new Vector2(146f, 146f);
 
         Image frameBg = frameObj.AddComponent<Image>();
         frameBg.color = new Color(0.14f, 0.20f, 0.28f, 1f);
@@ -590,19 +762,17 @@ public class TokenInventoryManager : MonoBehaviour
         frameOutline.effectColor = new Color(0.35f, 0.90f, 0.58f, 0.9f);
         frameOutline.effectDistance = new Vector2(2f, -2f);
 
-        // Gambar Ikon Token Besar
         GameObject ikonObj = BuatRect("IkonKartu", frameObj.transform);
         RectTransform ikonRect = ikonObj.GetComponent<RectTransform>();
         ikonRect.anchorMin = new Vector2(0.5f, 0.5f);
         ikonRect.anchorMax = new Vector2(0.5f, 0.5f);
         ikonRect.pivot = new Vector2(0.5f, 0.5f);
         ikonRect.anchoredPosition = Vector2.zero;
-        ikonRect.sizeDelta = new Vector2(124f, 124f);
+        ikonRect.sizeDelta = new Vector2(120f, 120f);
 
         kartuPopupIkon = ikonObj.AddComponent<Image>();
         kartuPopupIkon.preserveAspect = true;
 
-        // Bintang Fallback jika Sprite null
         GameObject starObj = BuatRect("StarFallback", frameObj.transform);
         StretchPenuh(starObj.GetComponent<RectTransform>());
         kartuPopupFallbackStar = starObj.AddComponent<TextMeshProUGUI>();
@@ -612,14 +782,13 @@ public class TokenInventoryManager : MonoBehaviour
         kartuPopupFallbackStar.alignment = TextAlignmentOptions.Center;
         kartuPopupFallbackStar.enabled = false;
 
-        // Nama Token di Bawah Kartu
         GameObject namaObj = BuatRect("NamaTokenKartu", cardObj.transform);
         RectTransform namaRect = namaObj.GetComponent<RectTransform>();
         namaRect.anchorMin = new Vector2(0f, 0f);
         namaRect.anchorMax = new Vector2(1f, 0f);
         namaRect.pivot = new Vector2(0.5f, 0f);
-        namaRect.anchoredPosition = new Vector2(0f, 16f);
-        namaRect.sizeDelta = new Vector2(-24f, 54f);
+        namaRect.anchoredPosition = new Vector2(0f, 38f);
+        namaRect.sizeDelta = new Vector2(-24f, 36f);
 
         kartuPopupNama = namaObj.AddComponent<TextMeshProUGUI>();
         kartuPopupNama.text = "Nama Token";
@@ -628,6 +797,21 @@ public class TokenInventoryManager : MonoBehaviour
         kartuPopupNama.color = Color.white;
         kartuPopupNama.alignment = TextAlignmentOptions.Center;
         kartuPopupNama.textWrappingMode = TextWrappingModes.Normal;
+
+        GameObject statusObj = BuatRect("StatusAIKartu", cardObj.transform);
+        RectTransform statusRect = statusObj.GetComponent<RectTransform>();
+        statusRect.anchorMin = new Vector2(0f, 0f);
+        statusRect.anchorMax = new Vector2(1f, 0f);
+        statusRect.pivot = new Vector2(0.5f, 0f);
+        statusRect.anchoredPosition = new Vector2(0f, 10f);
+        statusRect.sizeDelta = new Vector2(-20f, 26f);
+
+        kartuPopupStatus = statusObj.AddComponent<TextMeshProUGUI>();
+        kartuPopupStatus.text = "Mengirim ke AI CNN...";
+        kartuPopupStatus.fontSize = 12.5f;
+        kartuPopupStatus.fontStyle = FontStyles.Bold;
+        kartuPopupStatus.color = new Color(1f, 0.86f, 0.40f, 1f);
+        kartuPopupStatus.alignment = TextAlignmentOptions.Center;
 
         cardObj.SetActive(false);
     }
@@ -650,8 +834,8 @@ public class TokenInventoryManager : MonoBehaviour
         ikonRect.anchorMin = new Vector2(0.5f, 0.5f);
         ikonRect.anchorMax = new Vector2(0.5f, 0.5f);
         ikonRect.pivot = new Vector2(0.5f, 0.5f);
-        ikonRect.anchoredPosition = new Vector2(0f, 10f);
-        ikonRect.sizeDelta = new Vector2(54f, 54f);
+        ikonRect.anchoredPosition = new Vector2(0f, 16f);
+        ikonRect.sizeDelta = new Vector2(52f, 52f);
 
         Image ikonImg = ikonObj.AddComponent<Image>();
         ikonImg.preserveAspect = true;
@@ -663,8 +847,8 @@ public class TokenInventoryManager : MonoBehaviour
         phRect.anchorMin = new Vector2(0.5f, 0.5f);
         phRect.anchorMax = new Vector2(0.5f, 0.5f);
         phRect.pivot = new Vector2(0.5f, 0.5f);
-        phRect.anchoredPosition = new Vector2(0f, 10f);
-        phRect.sizeDelta = new Vector2(54f, 54f);
+        phRect.anchoredPosition = new Vector2(0f, 16f);
+        phRect.sizeDelta = new Vector2(52f, 52f);
 
         TextMeshProUGUI phText = phObj.AddComponent<TextMeshProUGUI>();
         phText.text = $"#{index + 1}";
@@ -680,11 +864,11 @@ public class TokenInventoryManager : MonoBehaviour
         lblRect.anchorMax = new Vector2(1f, 0f);
         lblRect.pivot = new Vector2(0.5f, 0f);
         lblRect.anchoredPosition = new Vector2(0f, 4f);
-        lblRect.sizeDelta = new Vector2(-6f, 24f);
+        lblRect.sizeDelta = new Vector2(-4f, 34f);
 
         TextMeshProUGUI lblText = lblObj.AddComponent<TextMeshProUGUI>();
         lblText.text = "Kosong";
-        lblText.fontSize = 11f;
+        lblText.fontSize = 10.5f;
         lblText.fontStyle = FontStyles.Bold;
         lblText.color = new Color(0.65f, 0.68f, 0.74f, 1f);
         lblText.alignment = TextAlignmentOptions.Center;
@@ -706,10 +890,20 @@ public class TokenInventoryManager : MonoBehaviour
 
             if (tampilkanTerisi)
             {
-                uiBackgroundSlot[i].color = new Color(0.14f, 0.26f, 0.20f, 0.98f);
-                uiBorderSlot[i].effectColor = new Color(0.30f, 0.92f, 0.55f, 1f);
-                uiLabelSlot[i].text = data.namaTampilan;
-                uiLabelSlot[i].color = new Color(0.85f, 1f, 0.90f, 1f);
+                bool sudahMinted = data.statusVerifikasi.Equals("MINTED", StringComparison.OrdinalIgnoreCase);
+                uiBackgroundSlot[i].color = sudahMinted
+                    ? new Color(0.12f, 0.30f, 0.20f, 0.98f)
+                    : new Color(0.18f, 0.22f, 0.16f, 0.98f);
+                uiBorderSlot[i].effectColor = sudahMinted
+                    ? new Color(0.30f, 0.92f, 0.55f, 1f)
+                    : new Color(0.95f, 0.78f, 0.25f, 1f);
+
+                string tagStatus = string.IsNullOrEmpty(data.statusVerifikasi)
+                    ? ""
+                    : $"\n<color={(sudahMinted ? "#55FF88" : "#FFD966")}>[{data.statusVerifikasi}]</color>";
+
+                uiLabelSlot[i].text = data.namaTampilan + tagStatus;
+                uiLabelSlot[i].color = new Color(0.90f, 1f, 0.92f, 1f);
 
                 if (data.ikon != null)
                 {
@@ -748,7 +942,7 @@ public class TokenInventoryManager : MonoBehaviour
             kontainerSlot.gameObject.SetActive(!sedangMinimize);
 
         if (panelUtamaRect != null)
-            panelUtamaRect.sizeDelta = new Vector2(316f, sedangMinimize ? 32f : 146f);
+            panelUtamaRect.sizeDelta = new Vector2(326f, sedangMinimize ? 32f : 162f);
 
         if (teksTombolCollapse != null)
             teksTombolCollapse.text = sedangMinimize ? "+" : "-";

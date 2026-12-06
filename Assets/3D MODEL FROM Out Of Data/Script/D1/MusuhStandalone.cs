@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Reflection;
 using UnityEngine;
 using AnyRPG;
@@ -36,6 +37,9 @@ public class MusuhStandalone : MonoBehaviour
     {
         if (sudahMati) return;
 
+        if (anim == null)
+            anim = GetComponentInChildren<Animator>();
+
         if (playerTransform == null)
         {
             CariPemain();
@@ -57,7 +61,6 @@ public class MusuhStandalone : MonoBehaviour
 
     private void LateUpdate()
     {
-        // Paksa musuh selalu menapak tanah agar tidak pernah terbang
         if (kunciPosisiTanah && !sudahMati)
         {
             Vector3 pos = transform.position;
@@ -87,12 +90,21 @@ public class MusuhStandalone : MonoBehaviour
 
     private void SerangPemain()
     {
-        if (anim != null && PunyaTrigger(anim, "Attack"))
-            anim.SetTrigger("Attack");
+        // 1. Putar animasi Attack musuh
+        MainkanAnimasiAksi(anim, new[] { "Attack", "Attack1", "UnarmedAttack" }, new[] { "UnarmedAttack", "Attack" });
 
         if (playerUnit == null) return;
 
-        // Kurangi HP pemain secara aman (sisakan minimal 20 HP agar demo tidak gagal)
+        // 2. Putar animasi Kena Hit pada pemain
+        if (dunia1Controller != null)
+            dunia1Controller.MainkanAnimasiKenaHitPemain();
+        else
+        {
+            Animator playerAnim = playerUnit.GetComponentInChildren<Animator>();
+            MainkanAnimasiAksi(playerAnim, new[] { "TakeDamage", "Hit", "GetHit" }, new[] { "TakeDamage", "Hit" });
+        }
+
+        // 3. Kurangi HP pemain secara aman (sisakan minimal 20 HP agar demo tidak gagal)
         PropertyInfo statsProp = playerUnit.GetType().GetProperty("CharacterStats", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
         object charStats = statsProp != null ? statsProp.GetValue(playerUnit) : null;
         if (charStats == null) return;
@@ -119,24 +131,57 @@ public class MusuhStandalone : MonoBehaviour
         if (currentHP <= 0)
         {
             sudahMati = true;
-            if (dunia1Controller != null)
-                dunia1Controller.ProsesMenangKalahkanMusuh();
-
-            Destroy(gameObject);
+            StartCoroutine(ProsesMatiDenganAnimasi());
         }
-    }
-
-    private bool PunyaTrigger(Animator animator, string triggerName)
-    {
-        foreach (AnimatorControllerParameter p in animator.parameters)
+        else
         {
-            if (p.type == AnimatorControllerParameterType.Trigger && p.name == triggerName)
-                return true;
+            // Putar animasi Kena Hit pada musuh
+            MainkanAnimasiAksi(anim, new[] { "TakeDamage", "Hit", "GetHit" }, new[] { "TakeDamage", "Hit" });
         }
-        return false;
     }
 
-    // Menampilkan HP Bar otomatis di atas kepala musuh tanpa perlu setup Canvas UI
+    private IEnumerator ProsesMatiDenganAnimasi()
+    {
+        AStarChaser chaser = GetComponent<AStarChaser>() ?? GetComponentInParent<AStarChaser>();
+        if (chaser != null) chaser.enabled = false;
+
+        MainkanAnimasiAksi(anim, new[] { "Death", "Die", "UnarmedDeath" }, new[] { "UnarmedDeath", "Death" });
+
+        yield return new WaitForSeconds(0.85f);
+
+        if (dunia1Controller != null)
+            dunia1Controller.ProsesMenangKalahkanMusuh();
+
+        Destroy(gameObject);
+    }
+
+    public static void MainkanAnimasiAksi(Animator animator, string[] kandidatTrigger, string[] kandidatState)
+    {
+        if (animator == null) return;
+
+        foreach (string trig in kandidatTrigger)
+        {
+            foreach (AnimatorControllerParameter p in animator.parameters)
+            {
+                if (p.type == AnimatorControllerParameterType.Trigger && p.name == trig)
+                {
+                    animator.SetTrigger(trig);
+                    break;
+                }
+            }
+        }
+
+        foreach (string stateName in kandidatState)
+        {
+            int hash = Animator.StringToHash(stateName);
+            if (animator.HasState(0, hash))
+            {
+                animator.CrossFadeInFixedTime(hash, 0.08f, 0, 0f);
+                return;
+            }
+        }
+    }
+
     private void OnGUI()
     {
         if (sudahMati || Camera.main == null) return;

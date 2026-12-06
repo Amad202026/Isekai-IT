@@ -128,19 +128,12 @@ public class Dunia1HutanController : MonoBehaviour
 
         timerPukul = cooldownPukul;
 
+        // Putar animasi Attack pemain (UnarmedAttack / Attack)
         Animator anim = player.GetComponentInChildren<Animator>();
-        if (anim != null)
-        {
-            string[] kandidatTrigger = { "Attack", "Attack1", "Ability", "Punch", "Cast" };
-            foreach (string namaTrigger in kandidatTrigger)
-            {
-                if (PunyaTrigger(anim, namaTrigger))
-                {
-                    anim.SetTrigger(namaTrigger);
-                    break;
-                }
-            }
-        }
+        MusuhStandalone.MainkanAnimasiAksi(
+            anim,
+            new[] { "Attack", "Attack1", "UnarmedAttack", "Ability", "Punch", "Cast" },
+            new[] { "UnarmedAttack", "Attack", "Action" });
 
         StartCoroutine(AnimasiAyunPukulan(player.transform));
 
@@ -167,6 +160,18 @@ public class Dunia1HutanController : MonoBehaviour
         }
     }
 
+    public void MainkanAnimasiKenaHitPemain()
+    {
+        UnitController player = AmbilPlayerUnitController();
+        if (player == null) return;
+
+        Animator anim = player.GetComponentInChildren<Animator>();
+        MusuhStandalone.MainkanAnimasiAksi(
+            anim,
+            new[] { "TakeDamage", "Hit", "GetHit" },
+            new[] { "TakeDamage", "Hit" });
+    }
+
     private IEnumerator AnimasiAyunPukulan(Transform targetTransform)
     {
         if (targetTransform == null) yield break;
@@ -177,16 +182,6 @@ public class Dunia1HutanController : MonoBehaviour
             targetTransform.position -= dorong;
     }
 
-    private bool PunyaTrigger(Animator animator, string triggerName)
-    {
-        foreach (AnimatorControllerParameter p in animator.parameters)
-        {
-            if (p.type == AnimatorControllerParameterType.Trigger && p.name == triggerName)
-                return true;
-        }
-        return false;
-    }
-
     public void ProsesMenangKalahkanMusuh()
     {
         if (musuhSudahKalah) return;
@@ -195,18 +190,12 @@ public class Dunia1HutanController : MonoBehaviour
         if (musuhAktif != null)
             Destroy(musuhAktif.gameObject);
 
-        // 1. Api padam & hutan hijau aktif
         if (efekApiKebakaran != null) efekApiKebakaran.SetActive(false);
         if (grupHutanTerbakar != null) grupHutanTerbakar.SetActive(false);
         if (grupHutanHijau != null) grupHutanHijau.SetActive(true);
 
-        // 2. Masukkan TokenBibit ke Tas Token 3-Slot
         TokenInventoryManager.TambahToken(namaItemTokenBibit, namaTampilanToken);
-
-        // 3. Centang Step 1 Quest (1/1)
         SelesaikanStepQuestByIndex(0);
-
-        // 4. Nyalakan Portal kembali ke Alam Baka
         SetStatusPortal(true);
 
         if (panelKartuRewardBibit != null)
@@ -255,8 +244,6 @@ public class Dunia1HutanController : MonoBehaviour
         GUIStyle boxStyle = new GUIStyle(GUI.skin.box) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
         GUI.Box(new Rect((Screen.width - 680f) * 0.5f, 18f, 680f, 34f), pesanLayar, boxStyle);
     }
-
-    // --- Operasi Quest AnyRPG ---
 
     private UnitController AmbilPlayerUnitController()
     {

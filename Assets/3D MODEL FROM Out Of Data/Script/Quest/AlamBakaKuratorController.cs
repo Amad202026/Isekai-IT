@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -47,29 +46,28 @@ public class AlamBakaKuratorController : MonoBehaviour
     [Tooltip("Hapus centang jika di dalam gambar sudah terdapat tulisan THE END")]
     public bool tampilkanTeksTheEnd = true;
 
-    [Header("4. Integrasi Kurator Website / API (Opsional)")]
-    public bool gunakanVerifikasiWebsite = false;
-    public string baseUrlBackend = "http://localhost:3000";
-    public string endpointVerifikasiKurator = "/api/kurator/verifikasi-token";
-    public string apiKeyKurator = "";
+    [Header("4. Integrasi Blockchain Inventory API (server.js - Port 3001)")]
+    public bool gunakanVerifikasiBlockchain = true;
+    public string baseUrlBackend = "http://127.0.0.1:3001";
+    public string endpointInventory = "/inventory";
 
     [Header("5. Teks Notifikasi Layar")]
     [TextArea(2, 3)]
     public string pesanToken1Ditolak = "Kurator: Token Bibit belum ditemukan! Selesaikan misi Dunia 1 dulu.";
     [TextArea(2, 3)]
-    public string pesanToken1Valid = "Kurator: Token Bibit valid! Bicara lagi dengan Goddess untuk membuka Portal Dunia 2.";
+    public string pesanToken1Valid = "Kurator: Token Bibit terverifikasi di Blockchain! Bicara lagi dengan Goddess untuk membuka Portal Dunia 2.";
     [TextArea(2, 3)]
     public string pesanPortal2Terbuka = "Portal menuju Kantor Dinas (Dunia 2) telah terbuka!";
     [TextArea(2, 3)]
     public string pesanToken2Ditolak = "Kurator: Surat Ijin Tambang (TokenSurat) belum ditemukan! Selesaikan misi Dunia 2 dulu.";
     [TextArea(2, 3)]
-    public string pesanToken2Valid = "Kurator: Surat Ijin Tambang valid! Bicara lagi dengan Goddess untuk membuka Portal Dunia 3.";
+    public string pesanToken2Valid = "Kurator: Surat Ijin Tambang terverifikasi di Blockchain! Bicara lagi dengan Goddess untuk membuka Portal Dunia 3.";
     [TextArea(2, 3)]
     public string pesanPortal3Terbuka = "Portal menuju Tambang Emas (Dunia 3) telah terbuka!";
     [TextArea(2, 3)]
     public string pesanToken3Ditolak = "Kurator: Token Figur belum ditemukan! Selesaikan misi Dunia 3 dulu.";
     [TextArea(2, 3)]
-    public string pesanToken3Valid = "Kurator: Token Figur valid! Bicara lagi dengan Goddess untuk menyelesaikan perjalanan.";
+    public string pesanToken3Valid = "Kurator: Semua 3 Token NFT terverifikasi di Blockchain! Bicara lagi dengan Goddess untuk menyelesaikan perjalanan.";
 
     [Header("6. UI Opsional & Event")]
     public TMP_Text teksNotifikasiLayar;
@@ -88,26 +86,28 @@ public class AlamBakaKuratorController : MonoBehaviour
     private float timerCek = 0f;
 
     // UI Layar Fullscreen THE END
+    private Canvas endingCanvas;
     private GameObject endScreenObj;
     private Image fullscreenEndingImageComp;
     private CanvasGroup flashOverlayGroup;
     private CanvasGroup endContentGroup;
 
     [Serializable]
-    private class KuratorVerifikasiRequest
+    private class InventoryCounts
     {
-        public string walletAddress;
-        public string tokenId;
-        public string questId;
-        public string timestamp;
+        public int bibit;
+        public int surat;
+        public int figur;
     }
 
     [Serializable]
-    private class KuratorVerifikasiResponse
+    private class BlockchainInventoryResponse
     {
-        public bool valid;
-        public bool approved;
-        public string message;
+        public string player;
+        public InventoryCounts inventory;
+        public bool all_tokens_verified;
+        public string error;
+        public string details;
     }
 
     private void Awake()
@@ -184,14 +184,13 @@ public class AlamBakaKuratorController : MonoBehaviour
                 if (ApakahQuestPernahDiambil(questLlmDunia2)) SelesaikanDanTurnInQuest(questLlmDunia2);
                 if (ApakahQuestPernahDiambil(questDunia3)) SelesaikanDanTurnInQuest(questDunia3);
 
-                // Jangan turn-in 06_Gamer sebelum 10_GoddessLaporD3 dibaca agar prerequisite dialog tetap terpenuhi
                 if (!ApakahQuestPernahDiambil(questEnding))
                     AktifkanQuestBerikutnya(questEnding);
 
                 DaftarkanDialogKeGoddess(dialog1LaporD3);
                 DaftarkanDialogKeGoddess(dialog2Menang);
 
-                if (punyaToken3 && ApakahQuestSelesaiAtauDialog2Selesai(questEnding, dialog2Menang))
+                if (!gunakanVerifikasiBlockchain && punyaToken3 && ApakahQuestSelesaiAtauDialog2Selesai(questEnding, dialog2Menang))
                 {
                     tahap1DialogSelesai = true;
                     tahap2TokenTerverifikasi = true;
@@ -200,7 +199,7 @@ public class AlamBakaKuratorController : MonoBehaviour
                 }
 
                 if (percobaan == 1)
-                    TampilkanPesan("Klik Goddess untuk melaporkan misi Dunia 3!", 7f);
+                    TampilkanPesan("Klik Goddess untuk melaporkan misi Dunia 3 & verifikasi Blockchain!", 7f);
             }
             yield break;
         }
@@ -230,7 +229,7 @@ public class AlamBakaKuratorController : MonoBehaviour
                 DaftarkanDialogKeGoddess(dialog1LaporD2);
                 DaftarkanDialogKeGoddess(dialog2GotoD3);
 
-                if (punyaToken2 && ApakahQuestSelesaiAtauDialog2Selesai(questDunia3, dialog2GotoD3))
+                if (!gunakanVerifikasiBlockchain && punyaToken2 && ApakahQuestSelesaiAtauDialog2Selesai(questDunia3, dialog2GotoD3))
                 {
                     tahap1DialogSelesai = true;
                     tahap2TokenTerverifikasi = true;
@@ -264,7 +263,7 @@ public class AlamBakaKuratorController : MonoBehaviour
             DaftarkanDialogKeGoddess(dialog1LaporD1);
             DaftarkanDialogKeGoddess(dialog2GotoD2);
 
-            if (punyaToken1 && ApakahQuestSelesaiAtauDialog2Selesai(questDunia2, dialog2GotoD2))
+            if (!gunakanVerifikasiBlockchain && punyaToken1 && ApakahQuestSelesaiAtauDialog2Selesai(questDunia2, dialog2GotoD2))
             {
                 tahap1DialogSelesai = true;
                 tahap2TokenTerverifikasi = true;
@@ -318,7 +317,6 @@ public class AlamBakaKuratorController : MonoBehaviour
         if (!tahap1DialogSelesai && (dialog1Ok || dialog2Ok))
         {
             tahap1DialogSelesai = true;
-            Debug.Log($"[Kurator Fase {nomorFase}] Dialog 1 ({dlg1}) selesai. Mengecek token '{wajibToken}'...");
             JalankanCekTokenKurator(wajibToken, questAsal, dlg2, msgTolak, msgValid, dialog2Ok, nomorFase);
             return;
         }
@@ -345,13 +343,12 @@ public class AlamBakaKuratorController : MonoBehaviour
         {
             tahap1DialogSelesai = false;
             TampilkanPesan(msgTolak, 7f);
-            Debug.LogWarning($"[Kurator] Cek Token GAGAL: '{wajibToken}' belum dimiliki pemain.");
             return;
         }
 
-        if (gunakanVerifikasiWebsite && !string.IsNullOrEmpty(endpointVerifikasiKurator))
+        if (gunakanVerifikasiBlockchain && !string.IsNullOrEmpty(endpointInventory))
         {
-            StartCoroutine(VerifikasiKeWebsiteKurator(wajibToken, questAsal, dlg2, msgTolak, msgValid, dialog2SudahSelesai, nomorFase));
+            StartCoroutine(CekInventoryBlockchain(wajibToken, dlg2, msgValid, dialog2SudahSelesai, nomorFase));
         }
         else
         {
@@ -359,54 +356,97 @@ public class AlamBakaKuratorController : MonoBehaviour
         }
     }
 
-    private IEnumerator VerifikasiKeWebsiteKurator(string tokenId, string questAsal, string dlg2, string msgTolak, string msgValid, bool dialog2SudahSelesai, int nomorFase)
+    // =========================================================================
+    // CEK SALDO ERC-1155 DI BLOCKCHAIN VIA GET /inventory?player=0x...
+    // =========================================================================
+    private IEnumerator CekInventoryBlockchain(string tokenId, string dlg2, string msgValid, bool dialog2SudahSelesai, int nomorFase)
     {
+        string wallet = PlayerWallet.HasWallet
+            ? PlayerWallet.Address
+            : PlayerPrefs.GetString("PlayerWalletAddress", "").Trim();
+
+        if (string.IsNullOrEmpty(wallet) || !wallet.StartsWith("0x", StringComparison.OrdinalIgnoreCase) || wallet.Length != 42)
+        {
+            tahap1DialogSelesai = false;
+            TampilkanPesan("Wallet belum valid! Klik tombol [Isi Alamat] di kiri atas dan masukkan alamat MetaMask (0x...).", 7f);
+            yield break;
+        }
+
         sedangMemprosesAPI = true;
-        TampilkanPesan($"Kurator sedang memeriksa {tokenId} di server...", 10f);
+        TampilkanPesan($"Kurator mengecek saldo NFT di Blockchain ({wallet.Substring(0, 6)}...{wallet.Substring(38)})...", 10f);
 
-        string url = endpointVerifikasiKurator.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-            ? endpointVerifikasiKurator
-            : baseUrlBackend.TrimEnd('/') + endpointVerifikasiKurator;
+        string baseClean = baseUrlBackend.TrimEnd('/');
+        string epClean = endpointInventory.StartsWith("/") ? endpointInventory : "/" + endpointInventory;
+        string url = $"{baseClean}{epClean}?player={UnityWebRequest.EscapeURL(wallet)}";
 
-        KuratorVerifikasiRequest payload = new KuratorVerifikasiRequest
+        using (UnityWebRequest req = UnityWebRequest.Get(url))
         {
-            walletAddress = PlayerPrefs.GetString("WalletAddress", "LOCAL_PLAYER"),
-            tokenId = tokenId,
-            questId = questAsal,
-            timestamp = DateTime.UtcNow.ToString("o")
-        };
-
-        byte[] bodyRaw = Encoding.UTF8.GetBytes(JsonUtility.ToJson(payload));
-
-        using (UnityWebRequest req = new UnityWebRequest(url, "POST"))
-        {
-            req.uploadHandler = new UploadHandlerRaw(bodyRaw);
-            req.downloadHandler = new DownloadHandlerBuffer();
-            req.SetRequestHeader("Content-Type", "application/json");
-            if (!string.IsNullOrEmpty(apiKeyKurator))
-                req.SetRequestHeader("Authorization", "Bearer " + apiKeyKurator);
-
             req.timeout = 10;
             yield return req.SendWebRequest();
             sedangMemprosesAPI = false;
 
             if (req.result == UnityWebRequest.Result.Success)
             {
-                KuratorVerifikasiResponse res = null;
-                try { res = JsonUtility.FromJson<KuratorVerifikasiResponse>(req.downloadHandler.text); } catch { }
+                string rawJson = req.downloadHandler.text;
+                BlockchainInventoryResponse res = null;
+                try { res = JsonUtility.FromJson<BlockchainInventoryResponse>(rawJson); } catch { }
 
-                if (res != null && (res.valid || res.approved))
-                    LolosCekToken(dlg2, !string.IsNullOrEmpty(res.message) ? res.message : msgValid, dialog2SudahSelesai, nomorFase);
+                if (res != null && res.inventory != null)
+                {
+                    if (res.inventory.bibit >= 1) TokenInventoryManager.SetStatusVerifikasiToken(tokenWajibDunia1, "MINTED");
+                    if (res.inventory.surat >= 1) TokenInventoryManager.SetStatusVerifikasiToken(tokenWajibDunia2, "MINTED");
+                    if (res.inventory.figur >= 1) TokenInventoryManager.SetStatusVerifikasiToken(tokenWajibDunia3, "MINTED");
+
+                    bool lolosFase = false;
+                    string pesanKurang = "";
+
+                    if (nomorFase == 1)
+                    {
+                        lolosFase = res.inventory.bibit >= 1;
+                        pesanKurang = "Kurator Blockchain: Token Bibit (ID 1) belum di-mint! Minta kurator Approve & Mint di website dulu.";
+                    }
+                    else if (nomorFase == 2)
+                    {
+                        lolosFase = res.inventory.surat >= 1;
+                        pesanKurang = "Kurator Blockchain: Token Surat (ID 2) belum di-mint! Minta kurator Approve & Mint di website dulu.";
+                    }
+                    else if (nomorFase == 3)
+                    {
+                        lolosFase = res.all_tokens_verified || (res.inventory.bibit >= 1 && res.inventory.surat >= 1 && res.inventory.figur >= 1);
+                        if (!lolosFase)
+                        {
+                            List<string> kurang = new List<string>();
+                            if (res.inventory.bibit < 1) kurang.Add("Bibit (ID 1)");
+                            if (res.inventory.surat < 1) kurang.Add("Surat (ID 2)");
+                            if (res.inventory.figur < 1) kurang.Add("Figur (ID 3)");
+                            pesanKurang = $"Kurator Blockchain: Token belum lengkap di wallet ({string.Join(", ", kurang)} masih 0). Mint dulu di website!";
+                        }
+                    }
+
+                    Debug.Log($"[Blockchain Inventory] Wallet={wallet} | Bibit={res.inventory.bibit}, Surat={res.inventory.surat}, Figur={res.inventory.figur} | AllVerified={res.all_tokens_verified}");
+
+                    if (lolosFase)
+                    {
+                        LolosCekToken(dlg2, msgValid, dialog2SudahSelesai, nomorFase);
+                    }
+                    else
+                    {
+                        tahap1DialogSelesai = false;
+                        TampilkanPesan(pesanKurang, 8f);
+                    }
+                }
                 else
                 {
                     tahap1DialogSelesai = false;
-                    TampilkanPesan((res != null && !string.IsNullOrEmpty(res.message)) ? res.message : msgTolak, 6f);
+                    string errMsg = (res != null && !string.IsNullOrEmpty(res.error)) ? res.error : "Format respon /inventory tidak dikenali.";
+                    TampilkanPesan($"Kurator Blockchain Error: {errMsg}", 7f);
                 }
             }
             else
             {
                 tahap1DialogSelesai = false;
-                TampilkanPesan("Gagal terhubung ke server Kurator Website.", 6f);
+                Debug.LogWarning($"[Blockchain Inventory] Gagal akses {url}: {req.error} | {req.downloadHandler.text}");
+                TampilkanPesan("Gagal terhubung ke Inventory API (port 3001) atau RPC Blockchain. Pastikan 'node server.js' berjalan!", 8f);
             }
         }
     }
@@ -427,7 +467,6 @@ public class AlamBakaKuratorController : MonoBehaviour
         else
         {
             TampilkanPesan(pesanSukses, 7f);
-            Debug.Log($"[Kurator] Cek Token LOLOS! Menunggu Dialog 2 ({dlg2}).");
         }
     }
 
@@ -442,7 +481,6 @@ public class AlamBakaKuratorController : MonoBehaviour
         SetStatusPortal(portalDunia2, true);
         TampilkanPesan(pesanPortal2Terbuka, 7f);
         onTokenDunia1Terverifikasi?.Invoke();
-        Debug.Log("[Kurator] SUKSES! KantorD2StonePortal sekarang AKTIF dan MENYALA!");
     }
 
     private void BukaPortalDunia3Sekarang()
@@ -456,7 +494,6 @@ public class AlamBakaKuratorController : MonoBehaviour
         SetStatusPortal(portalDunia3, true);
         TampilkanPesan(pesanPortal3Terbuka, 7f);
         onTokenDunia2Terverifikasi?.Invoke();
-        Debug.Log("[Kurator] SUKSES! Portal Dunia 3 sekarang AKTIF dan MENYALA!");
     }
 
     private void TampilkanEndingFullscreenSekarang()
@@ -464,12 +501,69 @@ public class AlamBakaKuratorController : MonoBehaviour
         if (tahap3Selesai) return;
         tahap3Selesai = true;
 
+        pesanLayar = "";
+        timerPesan = 0f;
+        if (teksNotifikasiLayar != null) teksNotifikasiLayar.text = "";
+
         if (ApakahQuestPernahDiambil(questEnding))
             SelesaikanDanTurnInQuest(questEnding);
 
+        SembunyikanUIGangguSaatEnding();
         TerapkanSpriteGambarFullscreen();
         StartCoroutine(TampilkanFlashscreenDanTheEnd());
-        Debug.Log("[Kurator] SUKSES! Ending Gambar Fullscreen + THE END aktif!");
+    }
+
+    // =========================================================================
+    // SEMBUNYIKAN TAS TOKEN & TOMBOL ISI ALAMAT SAAT ENDING MUNCUL
+    // =========================================================================
+    private void SembunyikanUIGangguSaatEnding()
+    {
+        if (endingCanvas != null)
+            endingCanvas.sortingOrder = 32767;
+
+        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (c == null || c == endingCanvas) continue;
+            c.enabled = false;
+        }
+
+        BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        foreach (MonoBehaviour mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (mb == null || mb == this) continue;
+
+            Type t = mb.GetType();
+            string ns = t.Namespace ?? "";
+            if (ns.StartsWith("UnityEngine", StringComparison.Ordinal) ||
+                ns.StartsWith("TMPro", StringComparison.Ordinal) ||
+                ns.StartsWith("AnyRPG", StringComparison.Ordinal))
+                continue;
+
+            string namaType = t.Name;
+            bool adalahUiGanggu =
+                namaType.IndexOf("TokenInventory", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                namaType.IndexOf("Wallet", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                namaType.IndexOf("Alamat", StringComparison.OrdinalIgnoreCase) >= 0;
+
+            if (!adalahUiGanggu)
+            {
+                foreach (FieldInfo f in t.GetFields(flags))
+                {
+                    if (f.FieldType != typeof(string)) continue;
+                    string val = f.GetValue(mb) as string;
+                    if (!string.IsNullOrEmpty(val) &&
+                        (val.IndexOf("Isi Alamat", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                         val.IndexOf("TAS TOKEN", StringComparison.OrdinalIgnoreCase) >= 0))
+                    {
+                        adalahUiGanggu = true;
+                        break;
+                    }
+                }
+            }
+
+            if (adalahUiGanggu)
+                mb.enabled = false;
+        }
     }
 
     // =========================================================================
@@ -551,9 +645,9 @@ public class AlamBakaKuratorController : MonoBehaviour
         }
 
         GameObject canvasObj = new GameObject("AlamBaka_EndingFullscreen_Canvas");
-        Canvas canvas = canvasObj.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 100;
+        endingCanvas = canvasObj.AddComponent<Canvas>();
+        endingCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        endingCanvas.sortingOrder = 32767;
 
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -705,7 +799,7 @@ public class AlamBakaKuratorController : MonoBehaviour
 
     private void OnGUI()
     {
-        if (string.IsNullOrEmpty(pesanLayar)) return;
+        if (string.IsNullOrEmpty(pesanLayar) || tahap3Selesai) return;
         GUIStyle boxStyle = new GUIStyle(GUI.skin.box) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true };
         GUI.Box(new Rect((Screen.width - 740f) * 0.5f, 18f, 740f, 44f), pesanLayar, boxStyle);
     }
