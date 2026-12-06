@@ -1,0 +1,103 @@
+[
+  {
+    "submission_id": "SUB-0E0ED47C",
+    "player_wallet": "0x1234567890abcdef1234567890abcdef12345678",
+    "mission_id": 1,
+    "mission_name": "Hutan",
+    "token_id": 1,
+    "status": "rejected",
+    "review_status": "rejected",
+    "final_category": "bibit",
+    "ai_report": {
+      "model": "cnn",
+      "predicted_label": "bibit",
+      "confidence": 0.7687,
+      "model_version": "checkpoint:cnn_finetune.pt",
+      "inference_ms": 179.53,
+      "note": "Prediksi AI hanya saran; wajib diperiksa kurator sebelum IPFS dan mint ERC-1155."
+    },
+    "created_at_unix": 1796283069,
+    "player_address": "0x1234567890abcdef1234567890abcdef12345678",
+    "predicted_label": "bibit",
+    "confidence": 0.7687,
+    "model_version": "checkpoint:cnn_finetune.pt",
+    "ipfs_uri": "/assets/cards/bibit.png",
+    "expected_sha256": null
+  },
+  {
+    "submission_id": "SUB-2C733F16",
+    "player_wallet": "0xfaE5631bbf4C5C60EF40129354867234669097E8",
+    "mission_id": 1,
+    "mission_name": "Hutan",
+    "token_id": 1,
+    "status": "rejected",
+    "review_status": "rejected",
+    "final_category": null,
+    "ai_report": {
+      "model": "cnn_fallback_color_heuristic",
+      "predicted_label": "bibit",
+      "confidence": 0.34,
+      "model_version": "torch_not_installed_untrained_fallback",
+      "inference_ms": 238.19,
+      "note": "Prediksi AI hanya saran; wajib diperiksa kurator sebelum IPFS dan mint ERC-1155."
+    },
+    "created_at_unix": 1796574765,
+    "player_address": "0xfaE5631bbf4C5C60EF40129354867234669097E8",
+    "predicted_label": "bibit",
+    "confidence": 0.34,
+    "model_version": "torch_not_installed_untrained_fallback",
+    "ipfs_uri": "/assets/cards/bibit.png",
+    "expected_sha256": null
+  },
+  {
+    "submission_id": "SUB-ACA33853",
+    "player_wallet": "0xfaE5631bbf4C5C60EF40129354867234669097E8",
+    "mission_id": 1,
+    "mission_name": "Hutan",
+    "token_id": 1,
+    "status": "rejected",
+    "review_status": "rejected",
+    "final_category": null,
+    "ai_report": {
+      "model": "cnn_fallback_color_heuristic",
+      "predicted_label": "bibit",
+      "confidence": 0.34,
+      "model_version": "torch_not_installed_untrained_fallback",
+      "inference_ms": 51.5,
+      "note": "Prediksi AI hanya saran; wajib diperiksa kurator sebelum IPFS dan mint ERC-1155."
+    },
+    "created_at_unix": 1796576562,
+    "player_address": "0xfaE5631bbf4C5C60EF40129354867234669097E8",
+    "predicted_label": "bibit",
+    "confidence": 0.34,
+    "model_version": "torch_not_installed_untrained_fallback",
+    "ipfs_uri": "/assets/cards/bibit.png",
+    "expected_sha256": null
+  },
+  {
+    "submission_id": "SUB-41CD7D2E",
+    "player_wallet": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "player_address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "mission_id": 1,
+    "mission_name": "Hutan",
+    "token_id": 1,
+    "predicted_label": "bibit",
+    "confidence": 0.34,
+    "model_version": "torch_not_installed_untrained_fallback",
+    "ipfs_uri": "/assets/cards/bibit.png",
+    "expected_sha256": null,
+    "status": "minted",
+    "review_status": "minted",
+    "final_category": "bibit",
+    "ai_report": {
+      "model": "cnn_fallback_color_heuristic",
+      "predicted_label": "bibit",
+      "confidence": 0.34,
+      "model_version": "torch_not_installed_untrained_fallback",
+      "inference_ms": 138.08,
+      "note": "Prediksi AI hanya saran; wajib diperiksa kurator sebelum IPFS dan mint ERC-1155."
+    },
+    "created_at_unix": 1796577527,
+    "tx_hash": "0xa688dc6709d5a92b74576e1ccab10ea66f780fc8fd5bdc29a1315ddba76fe9b3"
+  }
+]

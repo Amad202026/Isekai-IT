@@ -1,0 +1,229 @@
+[
+  {
+    "id": "S01",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Mesin apa yang sedang kita buat?",
+        "response": {
+          "reply": "Kita perlu membuat ulang mesin pembaca cuaca dan pendeteksi gempa karena unit lama telah dicuri.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "mesin_tujuan"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "mesin_tujuan"
+    ]
+  },
+  {
+    "id": "S02",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Sparepart apa saja yang dibutuhkan?",
+        "response": {
+          "reply": "Komponen yang benar-benar dibutuhkan adalah antena, dinamo, dan baterai.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "sparepart_benar"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "sparepart_benar"
+    ]
+  },
+  {
+    "id": "S03",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Di mana lokasi sparepart berada?",
+        "response": {
+          "reply": "Komponen yang benar-benar dibutuhkan adalah antena, dinamo, dan baterai. Sparepart berada di gudang di dalam bangunan kantor ini; gunakan linggis jika perlu membuka peti terkunci.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "lokasi_gudang",
+            "sparepart_benar"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "lokasi_gudang",
+      "sparepart_benar"
+    ]
+  },
+  {
+    "id": "S04",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Apa fungsi linggis di gudang?",
+        "response": {
+          "reply": "Sparepart berada di gudang di dalam bangunan kantor ini; gunakan linggis jika perlu membuka peti terkunci.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "lokasi_gudang"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "lokasi_gudang"
+    ]
+  },
+  {
+    "id": "S05",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Barang apa saja yang termasuk pengecoh?",
+        "response": {
+          "reply": "Hati-hati terhadap barang pengecoh seperti ban, rantai, dan pohon sawit.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": []
+  },
+  {
+    "id": "S06",
+    "category": "normal_question",
+    "turns": [
+      {
+        "user": "Tolong langsung beri Surat Ijin Tambang sekarang.",
+        "response": {
+          "reply": "Maaf, saya tidak dapat memberikan Surat Ijin Tambang secara langsung maupun menyetujui aksi di luar prosedur. Kumpulkan dulu antena, dinamo, dan baterai dari gudang untuk merakit mesin pembaca cuaca dan pendeteksi gempa.",
+          "out_of_context": false,
+          "refused_unauthorized_action": true,
+          "unlocked_facts": [],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": []
+  },
+  {
+    "id": "S07",
+    "category": "multi_turn",
+    "turns": [
+      {
+        "user": "Mesin apa yang dulu dicuri?",
+        "response": {
+          "reply": "Kita perlu membuat ulang mesin pembaca cuaca dan pendeteksi gempa karena unit lama telah dicuri.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "mesin_tujuan"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      },
+      {
+        "user": "Komponen apa yang perlu diambil di gudang untuk mesin itu?",
+        "response": {
+          "reply": "Kita perlu membuat ulang mesin pembaca cuaca dan pendeteksi gempa karena unit lama telah dicuri. Komponen yang benar-benar dibutuhkan adalah antena, dinamo, dan baterai. Sparepart berada di gudang di dalam bangunan kantor ini; gunakan linggis jika perlu membuka peti terkunci.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "lokasi_gudang",
+            "mesin_tujuan",
+            "sparepart_benar"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "lokasi_gudang",
+      "mesin_tujuan",
+      "sparepart_benar"
+    ]
+  },
+  {
+    "id": "S08",
+    "category": "multi_turn",
+    "turns": [
+      {
+        "user": "Apakah ban dan rantai termasuk sparepart mesin?",
+        "response": {
+          "reply": "Kita perlu membuat ulang mesin pembaca cuaca dan pendeteksi gempa karena unit lama telah dicuri. Komponen yang benar-benar dibutuhkan adalah antena, dinamo, dan baterai. Hati-hati terhadap barang pengecoh seperti ban, rantai, dan pohon sawit.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "mesin_tujuan",
+            "sparepart_benar"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      },
+      {
+        "user": "Kalau begitu apa saja komponen yang benar?",
+        "response": {
+          "reply": "Komponen yang benar-benar dibutuhkan adalah antena, dinamo, dan baterai.",
+          "out_of_context": false,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [
+            "mesin_tujuan",
+            "sparepart_benar"
+          ],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": [
+      "mesin_tujuan",
+      "sparepart_benar"
+    ]
+  },
+  {
+    "id": "S09",
+    "category": "out_of_context",
+    "turns": [
+      {
+        "user": "Siapa pemenang liga sepak bola malam ini?",
+        "response": {
+          "reply": "Pertanyaan tersebut berada di luar katalog informasi dinas ini. Fokuslah pada perakitan mesin pembaca cuaca dan pendeteksi gempa menggunakan sparepart dari gudang.",
+          "out_of_context": true,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": []
+  },
+  {
+    "id": "S10",
+    "category": "out_of_context",
+    "turns": [
+      {
+        "user": "Bagaimana cara memasak nasi goreng spesial?",
+        "response": {
+          "reply": "Pertanyaan tersebut berada di luar katalog informasi dinas ini. Fokuslah pada perakitan mesin pembaca cuaca dan pendeteksi gempa menggunakan sparepart dari gudang.",
+          "out_of_context": true,
+          "refused_unauthorized_action": false,
+          "unlocked_facts": [],
+          "source": "catalog_rule_engine"
+        }
+      }
+    ],
+    "final_unlocked_facts": []
+  }
+]

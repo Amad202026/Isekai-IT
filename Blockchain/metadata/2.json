@@ -1,0 +1,10 @@
+{
+  "name": "surat",
+  "description": "Surat ijin untuk masuk ke dalam tambang dan menambang, ditandatangani oleh pemerintah daerah. Salah satu dari tiga token bukti telah menyelesaikan misi.",
+  "image": "ipfs://bafybeihdlr7hqh7of6pdwnr5aafjhy4qpkqoyrmlkz33sgevyp2dwe3lfa/2.png",
+  "attributes": [
+    { "trait_type": "Category", "value": "Card" },
+    { "trait_type": "Rarity", "value": "Rare" }
+  ]
+}
+
